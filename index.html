@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <title>近两年全球地震三维分布 | 2025–2026</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="2025–2026 年全球 M≥4.5 地震的三维可视化：按震级与震源深度呈现环太平洋地震带与俯冲带。" />
+    <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css" />
+    <script src="https://js.arcgis.com/4.34/"></script>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./main.js" defer></script>
+  </head>
+  <body>
+    <div id="view-container"></div>
+    <div id="loading"><span class="spinner"></span><span id="loading-text">正在渲染地震数据…</span></div>
+
+    <header id="topbar">
+      <h1>近两年全球地震三维分布</h1>
+      <p class="sub">
+        2025 年 1 月 – 2026 年 12 月 · M ≥ 4.5 · 共 <b id="total">--</b> 次
+      </p>
+      <div id="stats">
+        <div class="stat"><span id="s-count">--</span><em>当前记录</em></div>
+        <div class="stat"><span id="s-maxmag">--</span><em>最大震级</em></div>
+        <div class="stat"><span id="s-maxdepth">--</span><em>最深震源</em></div>
+        <div class="stat"><span id="s-deep">--</span><em>深源地震</em></div>
+      </div>
+    </header>
+
+    <section id="panel">
+      <div class="controls">
+        <span class="label">年份</span>
+        <button class="chip active" data-year="0">全部</button>
+        <button class="chip" data-year="2025">2025</button>
+        <button class="chip" data-year="2026">2026</button>
+
+        <span class="sep"></span>
+        <span class="label">震级</span>
+        <button class="chip active" data-mag="0">全部</button>
+        <button class="chip" data-mag="5">M≥5</button>
+        <button class="chip" data-mag="6">M≥6</button>
+        <button class="chip" data-mag="7">M≥7</button>
+
+        <span class="sep"></span>
+        <span class="label">配色</span>
+        <button class="chip active" data-color="mag">按震级</button>
+        <button class="chip" data-color="depth">按震源深度</button>
+
+        <button id="toggle-exaggeration" class="chip ghost">显示真实深度</button>
+      </div>
+
+      <div class="controls second">
+        <span class="label">视角</span>
+        <button class="chip active" data-view="globe">全球</button>
+        <button class="chip" data-view="pacific">环太平洋</button>
+        <button class="chip" data-view="westpac">西太平洋</button>
+        <span class="sep"></span>
+        <span class="label">双击地球或拖动可自由旋转，滚轮缩放</span>
+      </div>
+
+      <div class="grid">
+        <div class="col legend-col">
+          <h2>怎么读这张图</h2>
+          <div id="legend-mag">
+            球体大小与颜色按<b>震级</b>映射：小球（<i class="dot small"></i>）为 4.5–6 级，大红球（<i class="dot big"></i>）为 7 级以上。
+          </div>
+          <div id="legend-depth" hidden>
+            颜色按<b>震源深度</b>映射：金黄为浅源（&lt;70 km），橙为中海源（70–300 km），紫色为深源（&gt;300 km）。
+          </div>
+          <p class="note">
+            地球表面被剖开：所有震源按设定倍数向下投射，橙线为<b>板块边界</b>。深源地震只会出现在俯冲带，因此紫色点会沿板块边界排出倾斜的“地震面”。
+          </p>
+        </div>
+
+        <div class="col chart-col">
+          <h2>震源深度分布</h2>
+          <div id="depth-bar" class="depth-bar">
+            <div class="seg shallow" id="seg-shallow"></div>
+            <div class="seg mid" id="seg-mid"></div>
+            <div class="seg deep" id="seg-deep"></div>
+          </div>
+          <div class="depth-legend">
+            <span><i class="sw shallow"></i>浅源 &lt;70 km <b id="n-shallow">--</b></span>
+            <span><i class="sw mid"></i>中源 70–300 <b id="n-mid">--</b></span>
+            <span><i class="sw deep"></i>深源 &gt;300 <b id="n-deep">--</b></span>
+          </div>
+
+          <h2>逐月地震次数</h2>
+          <svg id="monthly" viewBox="0 0 300 64" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="col rank-col">
+          <div class="rank-head">
+            <h2 id="rank-title">当前最大的 6 次地震</h2>
+            <div class="rank-tabs">
+              <button class="tab active" data-rank="mag">震级</button>
+              <button class="tab" data-rank="depth">深度</button>
+            </div>
+          </div>
+          <div id="list"></div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>
